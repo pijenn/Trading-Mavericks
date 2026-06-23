@@ -1,65 +1,65 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect } from 'react';
+import { useGameStore } from '@/store/gameStore';
+import { MarketCard } from '@/components/projector/MarketCard';
+import { Leaderboard } from '@/components/projector/Leaderboard';
+
+export default function ProjectorDisplay() {
+  const { period, timer, scenarioTitle, isShockEventActive, commodities, tickTimer } = useGameStore();
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      tickTimer();
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [tickTimer]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen p-8 flex flex-col gap-8 relative z-10">
+      {/* Header / Scenario Banner */}
+      <header className={`rounded-3xl p-8 flex items-center justify-between border backdrop-blur-md transition-all duration-1000
+        ${isShockEventActive ? 'bg-red-500/10 border-red-500/50 shadow-[0_0_50px_rgba(239,68,68,0.2)]' : 'glass-panel'}
+      `}>
+        <div>
+          <p className="text-zinc-400 font-mono tracking-widest uppercase mb-2">
+            Trading Maverick {period > 0 ? `| Period ${period}` : '| Preparation Phase'}
           </p>
+          <h1 className={`text-5xl font-black tracking-tight ${isShockEventActive ? 'text-red-500 text-glow-red' : 'text-white'}`}>
+            {scenarioTitle}
+          </h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        
+        <div className="text-right">
+          <p className="text-zinc-400 font-mono tracking-widest uppercase mb-2">Time Remaining</p>
+          <div className={`text-7xl font-mono font-bold tracking-widest
+            ${timer <= 10 && timer > 0 ? 'text-red-500 animate-pulse text-glow-red' : 'text-brand-400 text-glow'}
+          `}>
+            {formatTime(timer)}
+          </div>
         </div>
-      </main>
-    </div>
+      </header>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-12 gap-8 flex-grow">
+        {/* Market Board */}
+        <div className="col-span-8 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 content-start">
+          {commodities.map((commodity) => (
+            <MarketCard key={commodity.id} commodity={commodity} />
+          ))}
+        </div>
+        
+        {/* Leaderboard */}
+        <div className="col-span-4">
+          <Leaderboard />
+        </div>
+      </div>
+    </main>
   );
 }
